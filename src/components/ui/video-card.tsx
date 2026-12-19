@@ -3,7 +3,7 @@
 import * as React from 'react'
 import Image from 'next/image'
 import { cn, formatDuration, formatRelativeTime } from '@/lib/utils'
-import { Play, Clock, Bookmark, BookmarkCheck } from 'lucide-react'
+import { Play, Clock, Bookmark, BookmarkCheck, Star, Tv, Film } from 'lucide-react'
 
 interface VideoCardProps {
   video: {
@@ -12,15 +12,19 @@ interface VideoCardProps {
     slug: string
     thumbnailUrl?: string
     bannerUrl?: string
+    backdropUrl?: string
     duration?: number
     progress?: number
     completed?: boolean
     ageRating?: string
-    isSeries?: boolean
+    type?: 'MOVIE' | 'SERIES'
     seasonCount?: number
     episodeCount?: number
     averageRating?: number
     isFavorite?: boolean
+    isExclusive?: boolean
+    category?: { name: string; slug: string }
+    releaseYear?: number
   }
   onFavoriteToggle?: (videoId: string) => void
   className?: string
@@ -38,7 +42,6 @@ export function VideoCard({
   variant = 'default',
 }: VideoCardProps) {
   const [hovered, setHovered] = React.useState(false)
-  const [showPreview, setShowPreview] = React.useState(false)
 
   const {
     id,
@@ -46,18 +49,21 @@ export function VideoCard({
     slug,
     thumbnailUrl,
     bannerUrl,
+    backdropUrl,
     duration,
     progress,
     completed,
     ageRating,
-    isSeries,
+    type,
     seasonCount,
     episodeCount,
     averageRating,
     isFavorite,
+    isExclusive,
   } = video
 
-  const imageUrl = bannerUrl || thumbnailUrl || `/placeholder-${isSeries ? 'series' : 'movie'}.jpg`
+  const isSeries = type === 'SERIES'
+  const imageUrl = backdropUrl || bannerUrl || thumbnailUrl || `/placeholder-${isSeries ? 'series' : 'movie'}.jpg`
 
   const progressPercent = progress && duration ? (progress / duration) * 100 : 0
 
@@ -70,15 +76,15 @@ export function VideoCard({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      <div className="relative aspect-video rounded-lg overflow-hidden bg-gray-800">
+      <div className="relative aspect-video rounded-xl overflow-hidden bg-gray-800 shadow-lg shadow-black/20 transition-all duration-300 group-hover:shadow-xl group-hover:shadow-black/40">
         <Image
           src={imageUrl}
           alt={title}
           fill
           className={cn(
-            'object-cover transition-all duration-500',
-            'group-hover:scale-105',
-            hovered ? 'scale-105' : 'scale-100'
+            'object-cover transition-all duration-700',
+            'group-hover:scale-110',
+            hovered ? 'scale-110' : 'scale-100'
           )}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
           priority={priority}
@@ -86,26 +92,29 @@ export function VideoCard({
           blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
         />
 
+        {/* Gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+
         {/* Progress bar */}
         {(progress || completed) && (
-          <div className="absolute bottom-0 left-0 right-0 h-1 bg-gray-600">
+          <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-gray-600/50 group-hover:bg-gray-600 transition-colors">
             <div
-              className="h-full bg-netflix-red transition-all duration-300"
+              className="h-full bg-netflix-red transition-all duration-500 ease-out"
               style={{ width: completed ? '100%' : `${progressPercent}%` }}
             />
           </div>
         )}
 
-        {/* Hover overlay */}
+        {/* Hover overlay with actions */}
         {hovered && (
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex items-end p-4">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-transparent flex items-end p-4 pb-6">
             <div className="w-full flex items-center gap-3">
               <button
                 onClick={(e) => {
                   e.stopPropagation()
                   window.location.href = `/watch/${slug}`
                 }}
-                className="flex-1 py-3 bg-netflix-red text-white font-semibold rounded-lg hover:bg-netflix-darkred transition-colors flex items-center justify-center gap-2"
+                className="flex-1 py-3.5 bg-netflix-red text-white font-semibold rounded-lg hover:bg-netflix-darkred transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-red-600/30 hover:shadow-red-600/50"
               >
                 <Play className="w-5 h-5" />
                 {progress && !completed ? 'Continue Watching' : 'Play'}
@@ -115,7 +124,7 @@ export function VideoCard({
                   e.stopPropagation()
                   onFavoriteToggle?.(id)
                 }}
-                className="p-3 bg-gray-800/80 backdrop-blur-sm rounded-lg text-white hover:bg-gray-700 transition-colors"
+                className="p-3.5 bg-gray-800/80 backdrop-blur-sm rounded-lg text-white hover:bg-gray-700 transition-all duration-200 hover:scale-105"
                 aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
               >
                 {isFavorite ? (
@@ -130,28 +139,36 @@ export function VideoCard({
 
         {/* Age rating badge */}
         {ageRating && (
-          <div className="absolute top-2 left-2 px-1.5 py-0.5 text-xs font-bold rounded bg-black/80 backdrop-blur-sm text-white">
+          <div className="absolute top-2 left-2 px-2 py-1 text-xs font-bold rounded bg-black/80 backdrop-blur-sm text-white border border-gray-700/50">
             {ageRating}
+          </div>
+        )}
+
+        {/* Exclusive badge */}
+        {isExclusive && (
+          <div className="absolute top-2 right-2 px-2 py-1 text-xs font-medium rounded-full bg-red-900/80 text-red-300 border border-red-500/30 flex items-center gap-1">
+            <Star className="w-3 h-3 fill-current" />
+            Exclusive
           </div>
         )}
 
         {/* Series badge */}
         {isSeries && seasonCount && (
-          <div className="absolute top-2 right-2 px-2 py-1 text-xs font-medium rounded bg-black/80 backdrop-blur-sm text-white">
+          <div className="absolute bottom-2 left-2 px-2 py-1 text-xs font-medium rounded bg-black/80 backdrop-blur-sm text-white border border-gray-700/50">
             {seasonCount} Season{seasonCount > 1 ? 's' : ''}
           </div>
         )}
 
         {/* Episode count for series */}
         {isSeries && episodeCount && !seasonCount && (
-          <div className="absolute bottom-2 right-2 px-2 py-1 text-xs font-medium rounded bg-black/80 backdrop-blur-sm text-white">
+          <div className="absolute bottom-2 left-2 px-2 py-1 text-xs font-medium rounded bg-black/80 backdrop-blur-sm text-white border border-gray-700/50">
             {episodeCount} Ep{episodeCount > 1 ? 's' : ''}
           </div>
         )}
 
         {/* Duration for movies */}
         {!isSeries && duration && (
-          <div className="absolute bottom-2 right-2 px-2 py-1 text-xs font-medium rounded bg-black/80 backdrop-blur-sm text-white flex items-center gap-1">
+          <div className="absolute bottom-2 left-2 px-2 py-1 text-xs font-medium rounded bg-black/80 backdrop-blur-sm text-white border border-gray-700/50 flex items-center gap-1">
             <Clock className="w-3 h-3" />
             {formatDuration(duration)}
           </div>
@@ -159,20 +176,37 @@ export function VideoCard({
 
         {/* Rating */}
         {averageRating && averageRating > 0 && (
-          <div className="absolute top-2 left-2 flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-black/80 backdrop-blur-sm text-yellow-400">
-            <svg className="w-3 h-3 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <div className="absolute top-2 left-2 flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-black/80 backdrop-blur-sm text-yellow-400 border border-gray-700/50">
+            <Star className="w-3 h-3 fill-current" />
             {averageRating.toFixed(1)}
           </div>
         )}
       </div>
 
       <div className="mt-3">
-        <h3 className="font-medium text-white truncate group-hover:text-netflix-red transition-colors">
+        <h3 className="font-medium text-white truncate group-hover:text-netflix-red transition-colors leading-tight">
           {title}
         </h3>
-        {isSeries && seasonCount && (
-          <p className="text-xs text-gray-400 mt-1">{seasonCount} Season{seasonCount > 1 ? 's' : ''}</p>
-        )}
+        <div className="flex items-center gap-2 mt-1 text-xs text-gray-400">
+          {isSeries && seasonCount && (
+            <span className="flex items-center gap-1 px-1.5 py-0.5 bg-gray-800/50 rounded">
+              <Tv className="w-3 h-3" />
+              {seasonCount} Season{seasonCount > 1 ? 's' : ''}
+            </span>
+          )}
+          {!isSeries && duration && (
+            <span className="flex items-center gap-1 px-1.5 py-0.5 bg-gray-800/50 rounded">
+              <Clock className="w-3 h-3" />
+              {formatDuration(duration)}
+            </span>
+          )}
+          {averageRating && averageRating > 0 && (
+            <span className="flex items-center gap-1 px-1.5 py-0.5 bg-gray-800/50 rounded text-yellow-400">
+              <Star className="w-3 h-3 fill-current" />
+              {averageRating.toFixed(1)}
+            </span>
+          )}
+        </div>
       </div>
     </article>
   )
@@ -184,11 +218,12 @@ interface ContinueWatchingCardProps {
   slug: string
   thumbnailUrl?: string
   bannerUrl?: string
+  backdropUrl?: string
   duration?: number
   progress: number
   completed?: boolean
   ageRating?: string
-  isSeries?: boolean
+  type?: 'MOVIE' | 'SERIES'
   episodeTitle?: string
   seasonNumber?: number
   episodeNumber?: number
@@ -203,11 +238,12 @@ export function ContinueWatchingCard({
   slug,
   thumbnailUrl,
   bannerUrl,
+  backdropUrl,
   duration,
   progress,
   completed,
   ageRating,
-  isSeries,
+  type,
   episodeTitle,
   seasonNumber,
   episodeNumber,
@@ -217,7 +253,8 @@ export function ContinueWatchingCard({
 }: ContinueWatchingCardProps) {
   const [hovered, setHovered] = React.useState(false)
 
-  const imageUrl = bannerUrl || thumbnailUrl || '/placeholder-series.jpg'
+  const isSeries = type === 'SERIES'
+  const imageUrl = backdropUrl || bannerUrl || thumbnailUrl || '/placeholder-series.jpg'
   const progressPercent = duration ? (progress / duration) * 100 : 0
 
   return (
@@ -229,35 +266,38 @@ export function ContinueWatchingCard({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      <div className="relative aspect-video rounded-lg overflow-hidden bg-gray-800">
+      <div className="relative aspect-video rounded-xl overflow-hidden bg-gray-800 shadow-lg shadow-black/20 transition-all duration-300 group-hover:shadow-xl group-hover:shadow-black/40">
         <Image
           src={imageUrl}
           alt={title}
           fill
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
           sizes="200px"
           placeholder="blur"
           blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
         />
 
+        {/* Gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
         {/* Progress bar */}
-        <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-gray-600">
+        <div className="absolute bottom-0 left-0 right-0 h-2 bg-gray-600/50">
           <div
-            className="h-full bg-netflix-red transition-all duration-300"
+            className="h-full bg-netflix-red transition-all duration-500 ease-out"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
 
         {/* Hover actions */}
         {hovered && (
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex items-end p-3">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-transparent flex items-end p-3 pb-4">
             <div className="w-full flex items-center gap-2">
               <button
                 onClick={(e) => {
                   e.stopPropagation()
                   window.location.href = `/watch/${slug}`
                 }}
-                className="flex-1 py-2 bg-netflix-red text-white font-medium rounded hover:bg-netflix-darkred transition-colors text-sm flex items-center justify-center gap-1.5"
+                className="flex-1 py-2.5 bg-netflix-red text-white font-medium rounded-lg hover:bg-netflix-darkred transition-all duration-200 text-sm flex items-center justify-center gap-1.5 shadow-lg shadow-red-600/30"
               >
                 <Play className="w-4 h-4" />
                 Continue
@@ -268,7 +308,7 @@ export function ContinueWatchingCard({
                     e.stopPropagation()
                     onRemove(id)
                   }}
-                  className="p-2 bg-gray-800/80 backdrop-blur-sm rounded text-white hover:bg-gray-700 transition-colors"
+                  className="p-2.5 bg-gray-800/80 backdrop-blur-sm rounded-lg text-white hover:bg-gray-700 transition-all duration-200 hover:scale-105"
                   aria-label="Remove from continue watching"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -282,21 +322,29 @@ export function ContinueWatchingCard({
 
         {/* Age rating */}
         {ageRating && (
-          <div className="absolute top-1 left-1 px-1 py-0.5 text-[10px] font-bold rounded bg-black/80 text-white">
+          <div className="absolute top-1 left-1 px-1.5 py-0.5 text-[10px] font-bold rounded bg-black/80 backdrop-blur-sm text-white border border-gray-700/50">
             {ageRating}
           </div>
         )}
 
         {/* Series episode indicator */}
         {isSeries && seasonNumber && episodeNumber && (
-          <div className="absolute top-1 right-1 px-1.5 py-0.5 text-[10px] font-medium rounded bg-black/80 text-white">
+          <div className="absolute top-1 right-1 px-1.5 py-0.5 text-[10px] font-medium rounded bg-black/80 backdrop-blur-sm text-white border border-gray-700/50">
             S{seasonNumber}E{episodeNumber}
+          </div>
+        )}
+
+        {/* Exclusive badge */}
+        {isSeries && (
+          <div className="absolute bottom-1 left-1 px-1.5 py-0.5 text-[10px] font-medium rounded bg-gray-800/80 backdrop-blur-sm text-gray-300 border border-gray-700/50 flex items-center gap-0.5">
+            <Tv className="w-2.5 h-2.5" />
+            Series
           </div>
         )}
       </div>
 
-      <div className="mt-2 min-h-[40px]">
-        <h3 className="font-medium text-white truncate group-hover:text-netflix-red transition-colors text-sm">
+      <div className="mt-2 min-h-[48px]">
+        <h3 className="font-medium text-white truncate group-hover:text-netflix-red transition-colors text-sm leading-tight">
           {title}
         </h3>
         {episodeTitle && (

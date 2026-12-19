@@ -61,7 +61,10 @@ async function main() {
   // Create sample movies
   await prisma.video.upsert({
     where: { slug: 'cyber-pulse' },
-    update: {},
+    update: {
+      thumbnailUrl: '/cyber-pulse.jpg',
+      backdropUrl: '/cyber-pulse-backdrop.jpg',
+    },
     create: {
       title: 'Cyber Pulse',
       slug: 'cyber-pulse',
@@ -90,7 +93,10 @@ async function main() {
 
   await prisma.video.upsert({
     where: { slug: 'midnight-chronicles' },
-    update: {},
+    update: {
+      thumbnailUrl: '/midnight-chronicles.jpg',
+      backdropUrl: '/midnight-chronicles-backdrop.jpg',
+    },
     create: {
       title: 'Midnight Chronicles',
       slug: 'midnight-chronicles',
@@ -119,7 +125,10 @@ async function main() {
 
   await prisma.video.upsert({
     where: { slug: 'stellar-horizon' },
-    update: {},
+    update: {
+      thumbnailUrl: '/stellar-horizon.jpg',
+      backdropUrl: '/stellar-horizon-backdrop.jpg',
+    },
     create: {
       title: 'Stellar Horizon',
       slug: 'stellar-horizon',
@@ -148,7 +157,10 @@ async function main() {
 
   await prisma.video.upsert({
     where: { slug: 'laugh-factory' },
-    update: {},
+    update: {
+      thumbnailUrl: '/laugh-factory.jpg',
+      backdropUrl: '/laugh-factory-backdrop.jpg',
+    },
     create: {
       title: 'Laugh Factory',
       slug: 'laugh-factory',
@@ -177,7 +189,10 @@ async function main() {
 
   await prisma.video.upsert({
     where: { slug: 'shadow-realm' },
-    update: {},
+    update: {
+      thumbnailUrl: '/shadow-realm.jpg',
+      backdropUrl: '/shadow-realm-backdrop.jpg',
+    },
     create: {
       title: 'Shadow Realm',
       slug: 'shadow-realm',
@@ -207,7 +222,10 @@ async function main() {
   // Create sample series
   const series1 = await prisma.video.upsert({
     where: { slug: 'neon-dynasty' },
-    update: {},
+    update: {
+      thumbnailUrl: '/neon-dynasty.jpg',
+      backdropUrl: '/neon-dynasty-backdrop.jpg',
+    },
     create: {
       title: 'Neon Dynasty',
       slug: 'neon-dynasty',
@@ -234,7 +252,10 @@ async function main() {
 
   await prisma.video.upsert({
     where: { slug: 'the-last-archive' },
-    update: {},
+    update: {
+      thumbnailUrl: '/last-archive.jpg',
+      backdropUrl: '/last-archive-backdrop.jpg',
+    },
     create: {
       title: 'The Last Archive',
       slug: 'the-last-archive',
@@ -261,7 +282,10 @@ async function main() {
 
   await prisma.video.upsert({
     where: { slug: 'city-of-lies' },
-    update: {},
+    update: {
+      thumbnailUrl: '/city-of-lies.jpg',
+      backdropUrl: '/city-of-lies-backdrop.jpg',
+    },
     create: {
       title: 'City of Lies',
       slug: 'city-of-lies',
@@ -288,7 +312,10 @@ async function main() {
 
   await prisma.video.upsert({
     where: { slug: 'cosmic-frontier' },
-    update: {},
+    update: {
+      thumbnailUrl: '/cosmic-frontier.jpg',
+      backdropUrl: '/cosmic-frontier-backdrop.jpg',
+    },
     create: {
       title: 'Cosmic Frontier',
       slug: 'cosmic-frontier',
@@ -323,7 +350,9 @@ async function main() {
           episodeNumber: i,
         },
       },
-      update: {},
+      update: {
+        thumbnailUrl: `/neon-dynasty-ep${i}.jpg`,
+      },
       create: {
         videoId: series1.id,
         title: `Episode ${i}: ${['System Boot', 'Neon Shadows', 'Digital Rebellion', 'Corporate Espionage', 'Resistance Rising', 'Data Heist', 'Final Protocol', 'New Dawn'][i - 1]}`,
@@ -332,7 +361,7 @@ async function main() {
         description: `Episode ${i} of Neon Dynasty - The cyberpunk saga continues.`,
         duration: 45 + Math.floor(Math.random() * 15),
         thumbnailUrl: `/neon-dynasty-ep${i}.jpg`,
-                status: 'PUBLISHED',
+        status: 'PUBLISHED',
       },
     })
   }
@@ -349,7 +378,9 @@ async function main() {
             episodeNumber: i,
           },
         },
-        update: {},
+        update: {
+          thumbnailUrl: `/last-archive-ep${i}.jpg`,
+        },
         create: {
           videoId: series2.id,
           title: `Chapter ${i}: ${['The Burning Library', 'Hidden Knowledge', 'The Archivists', 'Forbidden Texts', 'The Resistance', 'A New Chapter'][i - 1]}`,
@@ -358,7 +389,7 @@ async function main() {
           description: `Chapter ${i} of The Last Archive.`,
           duration: 50 + Math.floor(Math.random() * 10),
           thumbnailUrl: `/last-archive-ep${i}.jpg`,
-                    status: 'PUBLISHED',
+          status: 'PUBLISHED',
         },
       })
     }
@@ -376,7 +407,9 @@ async function main() {
             episodeNumber: i,
           },
         },
-        update: {},
+        update: {
+          thumbnailUrl: `/city-of-lies-ep${i}.jpg`,
+        },
         create: {
           videoId: series3.id,
           title: `Episode ${i}`,
@@ -385,7 +418,7 @@ async function main() {
           description: `Episode ${i} of City of Lies.`,
           duration: 42 + Math.floor(Math.random() * 8),
           thumbnailUrl: `/city-of-lies-ep${i}.jpg`,
-                    status: 'PUBLISHED',
+          status: 'PUBLISHED',
         },
       })
     }
@@ -403,7 +436,9 @@ async function main() {
             episodeNumber: i,
           },
         },
-        update: {},
+        update: {
+          thumbnailUrl: `/cosmic-frontier-ep${i}.jpg`,
+        },
         create: {
           videoId: series4.id,
           title: `Episode ${i}: ${['The Solar System', 'Stellar Nurseries', 'Black Holes', 'Exoplanets', 'Dark Matter', 'Cosmic Microwave', 'The Multiverse', 'Future of Exploration'][i - 1]}`,
@@ -412,7 +447,7 @@ async function main() {
           description: `Episode ${i} of Cosmic Frontier.`,
           duration: 44 + Math.floor(Math.random() * 6),
           thumbnailUrl: `/cosmic-frontier-ep${i}.jpg`,
-                    status: 'PUBLISHED',
+          status: 'PUBLISHED',
         },
       })
     }

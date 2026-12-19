@@ -252,7 +252,7 @@ export function HeroCarousel({ items, className }: HeroCarouselProps) {
           }}
         >
           <Image
-            src={item.bannerUrl || item.thumbnailUrl || '/hero-placeholder.jpg'}
+            src={item.bannerUrl || item.thumbnailUrl || '/placeholder-movie.jpg'}
             alt={item.title}
             fill
             className="object-cover"
@@ -378,7 +378,7 @@ export function HeroCarousel({ items, className }: HeroCarouselProps) {
             {index !== activeIndex && (
               <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
                 <img
-                  src={item.thumbnailUrl || item.bannerUrl || '/hero-placeholder.jpg'}
+                  src={item.thumbnailUrl || item.bannerUrl || '/placeholder-movie.jpg'}
                   alt={item.title}
                   className="w-48 h-27 rounded-lg shadow-2xl object-cover border border-white/10"
                 />

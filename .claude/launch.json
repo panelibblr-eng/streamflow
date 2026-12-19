@@ -5,6 +5,12 @@
       "name": "streamflow-prod",
       "url": "https://streamflow-sandy-three.vercel.app",
       "port": 443
+    },
+    {
+      "name": "streamflow-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 3001
     }
   ]
 }

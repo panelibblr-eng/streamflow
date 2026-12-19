@@ -1,9 +1,9 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef, useCallback } from 'react'
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
-import { Play, Plus, ChevronRight, ChevronLeft, Tv, Film, Clock, Star, TrendingUp, Sparkles } from 'lucide-react'
+import { Play, Plus, ChevronRight, ChevronLeft, Tv, Film, Clock, Star, TrendingUp, Sparkles, Check, X, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Carousel, HeroCarousel } from '@/components/ui/carousel'
@@ -59,9 +59,9 @@ function Section({ title, videos, variant = 'default', emptyMessage, showViewAll
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-xl font-bold text-white">{title}</h2>
         {showViewAll && href && (
-          <Link href={href} className="text-sm text-gray-400 hover:text-white transition-colors flex items-center gap-1">
+          <Link href={href} className="text-sm text-gray-400 hover:text-white transition-colors flex items-center gap-1 group">
             View all
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
           </Link>
         )}
       </div>
@@ -75,6 +75,8 @@ function Section({ title, videos, variant = 'default', emptyMessage, showViewAll
             onPlay={() => window.location.href = `/watch/${video.slug}`}
           />
         )}
+        pauseOnHover={true}
+        autoScroll={false}
       />
     </section>
   )
@@ -82,27 +84,54 @@ function Section({ title, videos, variant = 'default', emptyMessage, showViewAll
 
 function HeroSection({ video }: { video: Video }) {
   const [hovered, setHovered] = useState(false)
+  const heroRef = useRef<HTMLDivElement>(null)
 
   return (
-    <section className="relative min-h-[700px] flex items-end overflow-hidden">
+    <section
+      ref={heroRef}
+      className="relative min-h-[700px] max-h-[90vh] flex items-end overflow-hidden group"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      {/* Backdrop with layered effects */}
       <div className="absolute inset-0 z-0">
         {video.backdropUrl && (
           <>
-            <img
+            <Image
               src={video.backdropUrl}
               alt=""
-              className="w-full h-full object-cover transition-all duration-1000 group-hover:scale-110"
+              fill
+              className="object-cover transition-all duration-1000 ease-out group-hover:scale-105"
+              priority
+              sizes="100vw"
+              quality={90}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/50 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-r from-gray-950/90 via-transparent to-transparent" />
-            <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.8) 100%)' }} />
+            {/* Base dark gradient */}
+            <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/40 to-transparent" />
+            {/* Side fade */}
+            <div className="absolute inset-0 bg-gradient-to-r from-gray-950/95 via-gray-950/20 to-transparent" />
+            {/* Vignette */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+            {/* Red accent radial gradient - Netflix style */}
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background: 'radial-gradient(ellipse 60% 80% at 15% 90%, rgba(229, 9, 20, 0.25) 0%, transparent 70%)',
+              }}
+            />
           </>
         )}
       </div>
 
-      <div className="relative z-10 px-6 pb-20 max-w-7xl mx-auto w-full">
-        <div className="max-w-3xl">
-          <div className="flex flex-wrap items-center gap-3 mb-4">
+      {/* Animated particles/subtle texture */}
+      <div className="absolute inset-0 z-10 opacity-5 pointer-events-none" style={{
+        backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 400 400\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noiseFilter\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noiseFilter)\'/%3E%3C/svg%3E")'
+      }} />
+
+      <div className="relative z-20 px-6 pb-16 md:pb-24 lg:pb-32 max-w-7xl mx-auto w-full">
+        <div className="max-w-4xl">
+          {/* Badges row */}
+          <div className="flex flex-wrap items-center gap-2 mb-6 animate-fade-in-up">
             {video.type === 'SERIES' && (
               <span className="px-3 py-1 text-xs font-medium bg-gray-800/80 backdrop-blur-sm text-gray-300 rounded-full border border-gray-700">
                 Series
@@ -113,32 +142,43 @@ function HeroSection({ video }: { video: Video }) {
                 Movie
               </span>
             )}
-            <span className="px-3 py-1 text-xs font-medium bg-gray-800/80 backdrop-blur-sm text-gray-300 rounded-full border border-gray-700">
+            <span className="px-3 py-1 text-xs font-bold rounded-full bg-gray-800/80 backdrop-blur-sm text-white border border-gray-700">
               {video.ageRating}
             </span>
-            <span className="px-3 py-1 text-xs font-medium bg-gray-800/80 backdrop-blur-sm text-gray-300 rounded-full border border-gray-700">
+            <span className="px-3 py-1 text-xs font-medium rounded-full bg-gray-800/80 backdrop-blur-sm text-gray-300 border border-gray-700">
               {video.releaseYear}
             </span>
             {video.isExclusive && (
-              <span className="px-3 py-1 text-xs font-medium bg-red-900/50 text-red-400 rounded-full border border-red-500/50 flex items-center gap-1">
+              <span className="px-3 py-1 text-xs font-medium rounded-full bg-red-900/50 text-red-300 border border-red-500/30 flex items-center gap-1 animate-pulse-subtle">
                 <Sparkles className="w-3 h-3" />
-                Exclusive
+                StreamFlow Exclusive
+              </span>
+            )}
+            {video.averageRating && video.averageRating >= 90 && (
+              <span className="px-3 py-1 text-xs font-medium rounded-full bg-yellow-900/50 text-yellow-300 border border-yellow-500/30 flex items-center gap-1">
+                <Star className="w-3 h-3 fill-current" />
+                {video.averageRating.toFixed(0)}% Match
               </span>
             )}
           </div>
 
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold text-white mb-4 leading-tight animate-fade-in-up">
+          {/* Title with animated entrance */}
+          <h1 className="text-5xl md:text-7xl lg:text-8xl xl:text-9xl font-extrabold text-white mb-4 leading-[1.1] max-w-4xl animate-fade-in-up tracking-tight">
             {video.title}
           </h1>
 
-          <p className="text-lg md:text-xl text-gray-300 mb-8 max-w-2xl line-clamp-3 animate-fade-in-up delay-100">
-            {video.description}
-          </p>
+          {/* Description */}
+          {video.description && (
+            <p className="text-lg md:text-xl lg:text-2xl text-gray-200 mb-8 max-w-2xl line-clamp-3 animate-fade-in-up delay-100 font-light leading-relaxed">
+              {video.description}
+            </p>
+          )}
 
+          {/* CTA Buttons */}
           <div className="flex flex-wrap items-center gap-4 animate-fade-in-up delay-200">
             <Button
               size="lg"
-              className="group w-auto md:w-[200px] justify-center gap-2 bg-white text-black font-semibold hover:bg-gray-200 shadow-lg shadow-black/50 transition-all duration-300"
+              className="group w-auto md:w-[220px] justify-center gap-2 bg-white text-black font-semibold rounded-lg hover:bg-gray-100 shadow-2xl shadow-black/50 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] hover:shadow-[0_0_40px_rgba(255,255,255,0.3)]"
               onClick={() => window.location.href = `/watch/${video.slug}`}
             >
               <Play className="w-5 h-5" />
@@ -147,7 +187,7 @@ function HeroSection({ video }: { video: Video }) {
             <Button
               variant="outline"
               size="lg"
-              className="group w-auto md:w-[200px] justify-center gap-2 bg-white/10 hover:bg-white/20 border-white/20 text-white backdrop-blur-sm transition-all duration-300"
+              className="group w-auto md:w-[220px] justify-center gap-2 bg-white/10 hover:bg-white/20 border-white/20 text-white backdrop-blur-sm transition-all duration-300 hover:border-white/40 hover:scale-[1.02] active:scale-[0.98]"
               onClick={() => window.location.href = `/watch/${video.slug}`}
             >
               <Plus className="w-5 h-5" />
@@ -155,58 +195,103 @@ function HeroSection({ video }: { video: Video }) {
             </Button>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-6 text-sm text-gray-400 animate-fade-in-up delay-300">
+          {/* Metadata row */}
+          <div className="mt-8 flex flex-wrap items-center gap-6 text-sm text-gray-300 animate-fade-in-up delay-300">
             {video.duration && (
-              <span className="flex items-center gap-1.5">
-                <Clock className="w-4 h-4" />
-                {video.duration} min
+              <span className="flex items-center gap-1.5 hover:text-white transition-colors">
+                <Clock className="w-4 h-4 text-gray-400" />
+                {Math.floor(video.duration / 60)}h {video.duration % 60}m
               </span>
             )}
-            <span className="flex items-center gap-1.5">
-              <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
-              {video.rating?.toFixed(1) || '—'}% Match
-            </span>
+            {video.seasonCount && video.type === 'SERIES' && (
+              <span className="flex items-center gap-1.5 hover:text-white transition-colors">
+                <Tv className="w-4 h-4 text-gray-400" />
+                {video.seasonCount} Season{video.seasonCount > 1 ? 's' : ''}
+              </span>
+            )}
+            {video.averageRating && video.averageRating > 0 && (
+              <span className="flex items-center gap-1.5">
+                <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
+                {video.averageRating.toFixed(0)}% Match
+              </span>
+            )}
             {video.category && (
-              <span className="text-white font-medium">{video.category.name}</span>
+              <span className="text-white font-medium px-3 py-1 bg-white/10 rounded-full backdrop-blur-sm border border-white/10 hover:bg-white/20 transition-colors cursor-default">
+                {video.category.name}
+              </span>
             )}
           </div>
         </div>
       </div>
+
+      {/* Scroll indicator */}
+      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 animate-bounce-slow opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20">
+        <svg className="w-6 h-6 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+        </svg>
+      </div>
+
+      <style jsx global>{`
+        @keyframes fade-in-up {
+          from { opacity: 0; transform: translateY(30px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse-subtle {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.6; }
+        }
+        @keyframes bounce-slow {
+          0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+          40% { transform: translateX(-50%) translateY(-10px); }
+          60% { transform: translateX(-50%) translateY(-5px); }
+        }
+        .animate-fade-in-up { animation: fade-in-up 0.8s ease-out forwards; opacity: 0; }
+        .animate-pulse-subtle { animation: pulse-subtle 2.5s ease-in-out infinite; }
+        .animate-bounce-slow { animation: bounce-slow 2.5s infinite; }
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+      `}</style>
     </section>
   )
 }
 
 function HeroPlaceholder() {
   return (
-    <section className="relative min-h-[700px] flex items-end overflow-hidden">
+    <section className="relative min-h-[700px] max-h-[90vh] flex items-end overflow-hidden">
       <div className="absolute inset-0 z-0">
         <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-950 to-gray-900" />
-        <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 50% 50%, rgba(229,9,20,0.4) 0%, transparent 70%)' }} />
+        <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 30% 70%, rgba(229,9,20,0.3) 0%, transparent 60%), radial-gradient(circle at 70% 30%, rgba(9, 229, 120, 0.15) 0%, transparent 50%)' }} />
         <div className="absolute inset-0" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 400 400\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noiseFilter\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noiseFilter)\'/%3E%3C/svg%3E") }} opacity="3" />
+        <div className="absolute inset-0 bg-gradient-to-t from-gray-950/80 via-transparent to-transparent" />
       </div>
-      <div className="relative z-10 px-6 pb-20 max-w-7xl mx-auto w-full">
-        <div className="max-w-3xl">
-          <div className="flex flex-wrap items-center gap-3 mb-4 animate-fade-in-up">
+      <div className="relative z-10 px-6 pb-16 md:pb-24 lg:pb-32 max-w-7xl mx-auto w-full">
+        <div className="max-w-4xl">
+          <div className="flex flex-wrap items-center gap-2 mb-6 animate-fade-in-up">
             <span className="px-3 py-1 text-xs font-medium bg-gray-800/80 backdrop-blur-sm text-gray-300 rounded-full border border-gray-700">
               Original Series
             </span>
-            <span className="px-3 py-1 text-xs font-medium bg-gray-800/80 backdrop-blur-sm text-gray-300 rounded-full border border-gray-700">
+            <span className="px-3 py-1 text-xs font-bold rounded-full bg-gray-800/80 backdrop-blur-sm text-white border border-gray-700">
               TV-MA
             </span>
-            <span className="px-3 py-1 text-xs font-medium bg-gray-800/80 backdrop-blur-sm text-gray-300 rounded-full border border-gray-700">
+            <span className="px-3 py-1 text-xs font-medium rounded-full bg-gray-800/80 backdrop-blur-sm text-gray-300 border border-gray-700">
               2024
             </span>
-            <span className="px-3 py-1 text-xs font-medium bg-red-900/50 text-red-400 rounded-full border border-red-500/50 flex items-center gap-1">
+            <span className="px-3 py-1 text-xs font-medium rounded-full bg-red-900/50 text-red-300 border border-red-500/30 flex items-center gap-1 animate-pulse-subtle">
               <Sparkles className="w-3 h-3" />
-              Exclusive
+              StreamFlow Exclusive
+            </span>
+            <span className="px-3 py-1 text-xs font-medium rounded-full bg-yellow-900/50 text-yellow-300 border border-yellow-500/30 flex items-center gap-1">
+              <Star className="w-3 h-3 fill-current" />
+              98% Match
             </span>
           </div>
 
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold text-white mb-4 leading-tight animate-fade-in-up">
+          <h1 className="text-5xl md:text-7xl lg:text-8xl xl:text-9xl font-extrabold text-white mb-4 leading-[1.1] max-w-4xl animate-fade-in-up tracking-tight">
             Welcome to StreamFlow
           </h1>
 
-          <p className="text-lg md:text-xl text-gray-300 mb-8 max-w-2xl line-clamp-3 animate-fade-in-up delay-100">
+          <p className="text-lg md:text-xl lg:text-2xl text-gray-200 mb-8 max-w-2xl line-clamp-3 animate-fade-in-up delay-100 font-light leading-relaxed">
             Your premium destination for movies, series, and exclusive content.
             Start exploring our library of hand-curated entertainment.
           </p>
@@ -214,7 +299,7 @@ function HeroPlaceholder() {
           <div className="flex flex-wrap items-center gap-4 animate-fade-in-up delay-200">
             <Button
               size="lg"
-              className="group w-auto md:w-[200px] justify-center gap-2 bg-white text-black font-semibold hover:bg-gray-200 shadow-lg shadow-black/50 transition-all duration-300"
+              className="group w-auto md:w-[220px] justify-center gap-2 bg-white text-black font-semibold rounded-lg hover:bg-gray-100 shadow-2xl shadow-black/50 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] hover:shadow-[0_0_40px_rgba(255,255,255,0.3)]"
               onClick={() => window.location.href = '/browse'}
             >
               <Play className="w-5 h-5" />
@@ -223,7 +308,7 @@ function HeroPlaceholder() {
             <Button
               variant="outline"
               size="lg"
-              className="group w-auto md:w-[200px] justify-center gap-2 bg-white/10 hover:bg-white/20 border-white/20 text-white backdrop-blur-sm transition-all duration-300"
+              className="group w-auto md:w-[220px] justify-center gap-2 bg-white/10 hover:bg-white/20 border-white/20 text-white backdrop-blur-sm transition-all duration-300 hover:border-white/40 hover:scale-[1.02] active:scale-[0.98]"
               onClick={() => window.location.href = '/auth/signup'}
             >
               <Plus className="w-5 h-5" />
@@ -231,16 +316,45 @@ function HeroPlaceholder() {
             </Button>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-6 text-sm text-gray-400 animate-fade-in-up delay-300">
+          <div className="mt-8 flex flex-wrap items-center gap-6 text-sm text-gray-300 animate-fade-in-up delay-300">
             <span className="flex items-center gap-1.5">
-              <span className="w-4 h-4 text-yellow-400">★</span>
+              <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
               98% Match
             </span>
-            <span>New Episodes Daily</span>
-            <span>4K HDR Available</span>
+            <span className="px-3 py-1 bg-white/10 rounded-full backdrop-blur-sm border border-white/10">New Episodes Daily</span>
+            <span className="px-3 py-1 bg-white/10 rounded-full backdrop-blur-sm border border-white/10">4K HDR Available</span>
+            <span className="px-3 py-1 bg-white/10 rounded-full backdrop-blur-sm border border-white/10">Watch Anywhere</span>
           </div>
         </div>
       </div>
+
+      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 animate-bounce-slow opacity-60 z-20">
+        <svg className="w-6 h-6 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+        </svg>
+      </div>
+
+      <style jsx global>{`
+        @keyframes fade-in-up {
+          from { opacity: 0; transform: translateY(30px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse-subtle {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.6; }
+        }
+        @keyframes bounce-slow {
+          0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+          40% { transform: translateX(-50%) translateY(-10px); }
+          60% { transform: translateX(-50%) translateY(-5px); }
+        }
+        .animate-fade-in-up { animation: fade-in-up 0.8s ease-out forwards; opacity: 0; }
+        .animate-pulse-subtle { animation: pulse-subtle 2.5s ease-in-out infinite; }
+        .animate-bounce-slow { animation: bounce-slow 2.5s infinite; }
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+      `}</style>
     </section>
   )
 }
@@ -258,9 +372,38 @@ function CategorySection({ category, videos }: { category: Category; videos: Vid
   )
 }
 
+// Hero Carousel Section for featured content
+function HeroCarouselSection({ videos }: { videos: Video[] }) {
+  if (videos.length === 0) return null
+
+  return (
+    <section className="px-6 py-4">
+      <HeroCarousel
+        items={videos.map(v => ({
+          id: v.id,
+          title: v.title,
+          description: v.description,
+          bannerUrl: v.backdropUrl,
+          thumbnailUrl: v.thumbnailUrl,
+          ageRating: v.ageRating,
+          duration: v.duration,
+          type: v.type,
+          seasonCount: v.seasonCount,
+          averageRating: v.averageRating,
+          slug: v.slug,
+          isExclusive: v.isExclusive,
+          category: v.category,
+          releaseYear: v.releaseYear,
+        }))}
+      />
+    </section>
+  )
+}
+
 export default function HomePage() {
   const { data: session } = useSession()
   const [heroVideo, setHeroVideo] = useState<Video | null>(null)
+  const [featuredVideos, setFeaturedVideos] = useState<Video[]>([])
   const [continueWatching, setContinueWatching] = useState<Video[]>([])
   const [trendingNow, setTrendingNow] = useState<Video[]>([])
   const [movies, setMovies] = useState<Video[]>([])
@@ -272,18 +415,21 @@ export default function HomePage() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const [heroRes, continueRes, trendingRes, moviesRes, seriesRes, originalsRes, categoriesRes] = await Promise.all([
-          fetch('/api/videos?featured=true&limit=1'),
+        const [featuredRes, continueRes, trendingRes, moviesRes, seriesRes, originalsRes, categoriesRes] = await Promise.all([
+          fetch('/api/videos?featured=true&limit=5'),
           session ? fetch('/api/videos?continueWatching=true&limit=10') : Promise.resolve({ json: () => [] }),
-          fetch('/api/videos?trending=true&limit=10'),
-          fetch('/api/videos?type=MOVIE&limit=15'),
-          fetch('/api/videos?type=SERIES&limit=15'),
-          fetch('/api/videos?isExclusive=true&limit=10'),
+          fetch('/api/videos?trending=true&limit=15'),
+          fetch('/api/videos?type=MOVIE&limit=20'),
+          fetch('/api/videos?type=SERIES&limit=20'),
+          fetch('/api/videos?isExclusive=true&limit=15'),
           fetch('/api/categories'),
         ])
 
-        const heroData = await heroRes.json()
-        if (heroData.videos?.length) setHeroVideo(heroData.videos[0])
+        const featuredData = await featuredRes.json()
+        if (featuredData.videos?.length) {
+          setHeroVideo(featuredData.videos[0])
+          setFeaturedVideos(featuredData.videos.slice(1, 5))
+        }
 
         if (session) {
           const continueData = await continueRes.json()
@@ -345,14 +491,30 @@ export default function HomePage() {
           from { opacity: 0; transform: translateY(20px); }
           to { opacity: 1; transform: translateY(0); }
         }
+        @keyframes pulse-subtle {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.6; }
+        }
+        @keyframes bounce-slow {
+          0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+          40% { transform: translateX(-50%) translateY(-10px); }
+          60% { transform: translateX(-50%) translateY(-5px); }
+        }
         .animate-fade-in-up { animation: fade-in-up 0.6s ease-out forwards; }
+        .animate-pulse-subtle { animation: pulse-subtle 2.5s ease-in-out infinite; }
+        .animate-bounce-slow { animation: bounce-slow 2.5s infinite; }
         .delay-100 { animation-delay: 100ms; }
         .delay-200 { animation-delay: 200ms; }
         .delay-300 { animation-delay: 300ms; }
         .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
       `}</style>
+
+      {/* Hero Section - Single featured video */}
       {heroVideo ? <HeroSection video={heroVideo} /> : <HeroPlaceholder />}
+
+      {/* Hero Carousel - Additional featured content */}
+      {featuredVideos.length > 0 && <HeroCarouselSection videos={featuredVideos} />}
 
       <main className="max-w-7xl mx-auto py-8">
         {session && continueWatching.length > 0 && (

@@ -387,7 +387,7 @@ function HeroCarouselSection({ videos }: { videos: Video[] }) {
           thumbnailUrl: v.thumbnailUrl,
           ageRating: v.ageRating,
           duration: v.duration,
-          type: (v.type === 'SERIES' ? 'SERIES' : 'MOVIE'),
+          type: v.type === 'SERIES' ? 'SERIES' : 'MOVIE',
           seasonCount: v.type === 'SERIES' && v.episodes ? Math.max(...v.episodes.map(e => e.seasonNumber)) : undefined,
           averageRating: v.averageRating,
           slug: v.slug,

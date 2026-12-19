@@ -1,0 +1,10 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "streamflow-prod",
+      "url": "https://streamflow-sandy-three.vercel.app",
+      "port": 443
+    }
+  ]
+}

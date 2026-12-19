@@ -17,35 +17,400 @@ async function main() {
     },
   })
 
-  // Create default category
-  const category = await prisma.category.upsert({
-    where: { slug: 'action' },
-    update: {},
-    create: {
-      name: 'Action',
-      slug: 'action',
-      description: 'Action-packed movies and series',
-    },
-  })
+  // Create categories
+  const categories = await Promise.all([
+    prisma.category.upsert({
+      where: { slug: 'action' },
+      update: {},
+      create: { name: 'Action', slug: 'action', description: 'Action-packed movies and series' },
+    }),
+    prisma.category.upsert({
+      where: { slug: 'drama' },
+      update: {},
+      create: { name: 'Drama', slug: 'drama', description: 'Compelling dramatic stories' },
+    }),
+    prisma.category.upsert({
+      where: { slug: 'comedy' },
+      update: {},
+      create: { name: 'Comedy', slug: 'comedy', description: 'Laugh-out-loud entertainment' },
+    }),
+    prisma.category.upsert({
+      where: { slug: 'thriller' },
+      update: {},
+      create: { name: 'Thriller', slug: 'thriller', description: 'Edge-of-your-seat suspense' },
+    }),
+    prisma.category.upsert({
+      where: { slug: 'sci-fi' },
+      update: {},
+      create: { name: 'Sci-Fi', slug: 'sci-fi', description: 'Science fiction and fantasy' },
+    }),
+    prisma.category.upsert({
+      where: { slug: 'horror' },
+      update: {},
+      create: { name: 'Horror', slug: 'horror', description: 'Chilling tales of terror' },
+    }),
+    prisma.category.upsert({
+      where: { slug: 'documentary' },
+      update: {},
+      create: { name: 'Documentary', slug: 'documentary', description: 'Real stories, real impact' },
+    }),
+  ])
 
-  // Create a sample movie
+  const [action, drama, comedy, thriller, scifi, horror, documentary] = categories
+
+  // Create sample movies
   await prisma.video.upsert({
     where: { slug: 'cyber-pulse' },
     update: {},
     create: {
       title: 'Cyber Pulse',
       slug: 'cyber-pulse',
-      description: 'In a futuristic metropolis, a high-stakes hacker uncovers a digital conspiracy.',
-      quality: JSON.stringify(['HD', '4K']),
-      tags: JSON.stringify(['action', 'sci-fi', 'cyberpunk']),
-      categoryId: category.id,
-      status: 'PUBLISHED',
+      description: 'In a futuristic metropolis, a high-stakes hacker uncovers a digital conspiracy that could change the world.',
+      shortDescription: 'A hacker uncovers a digital conspiracy.',
+      type: 'MOVIE',
+      ageRating: 'TV_MA',
+      releaseYear: 2024,
+      releaseDate: new Date('2024-03-15'),
+      duration: 128,
+      thumbnailUrl: 'https://picsum.photos/seed/cyber-pulse/400/600',
+      backdropUrl: 'https://picsum.photos/seed/cyber-pulse-backdrop/1920/1080',
+      trailerUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      categoryId: scifi.id,
+      tags: JSON.stringify(['action', 'sci-fi', 'cyberpunk', 'thriller']),
+      quality: JSON.stringify(['4K', '1080p', '720p']),
+      isExclusive: true,
       isFeatured: true,
       isTrending: true,
+      status: 'PUBLISHED',
+      averageRating: 9.2,
+      ratingCount: 12500,
+      viewCount: 1250000,
     },
   })
 
-  console.log('Database seeded successfully!')
+  await prisma.video.upsert({
+    where: { slug: 'midnight-chronicles' },
+    update: {},
+    create: {
+      title: 'Midnight Chronicles',
+      slug: 'midnight-chronicles',
+      description: 'When the clock strikes twelve, ancient secrets awaken in a sleepy town. A journalist races against time to uncover the truth.',
+      shortDescription: 'Ancient secrets awaken at midnight.',
+      type: 'MOVIE',
+      ageRating: 'R',
+      releaseYear: 2024,
+      releaseDate: new Date('2024-01-20'),
+      duration: 142,
+      thumbnailUrl: 'https://picsum.photos/seed/midnight-chronicles/400/600',
+      backdropUrl: 'https://picsum.photos/seed/midnight-chronicles-backdrop/1920/1080',
+      trailerUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      categoryId: thriller.id,
+      tags: JSON.stringify(['thriller', 'mystery', 'supernatural']),
+      quality: JSON.stringify(['4K', '1080p', '720p']),
+      isExclusive: false,
+      isFeatured: false,
+      isTrending: true,
+      status: 'PUBLISHED',
+      averageRating: 8.7,
+      ratingCount: 8900,
+      viewCount: 890000,
+    },
+  })
+
+  await prisma.video.upsert({
+    where: { slug: 'stellar-horizon' },
+    update: {},
+    create: {
+      title: 'Stellar Horizon',
+      slug: 'stellar-horizon',
+      description: 'Humanity\'s first interstellar mission encounters an anomaly that challenges everything we know about the universe.',
+      shortDescription: 'Interstellar mission encounters the unknown.',
+      type: 'MOVIE',
+      ageRating: 'PG13',
+      releaseYear: 2023,
+      releaseDate: new Date('2023-11-10'),
+      duration: 156,
+      thumbnailUrl: 'https://picsum.photos/seed/stellar-horizon/400/600',
+      backdropUrl: 'https://picsum.photos/seed/stellar-horizon-backdrop/1920/1080',
+      trailerUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      categoryId: scifi.id,
+      tags: JSON.stringify(['sci-fi', 'space', 'adventure']),
+      quality: JSON.stringify(['4K', '1080p', '720p']),
+      isExclusive: true,
+      isFeatured: false,
+      isTrending: false,
+      status: 'PUBLISHED',
+      averageRating: 8.9,
+      ratingCount: 21000,
+      viewCount: 2100000,
+    },
+  })
+
+  await prisma.video.upsert({
+    where: { slug: 'laugh-factory' },
+    update: {},
+    create: {
+      title: 'Laugh Factory',
+      slug: 'laugh-factory',
+      description: 'A struggling comedian gets one last shot at stardom in this heartwarming comedy about second chances.',
+      shortDescription: 'A comedian gets one last shot at stardom.',
+      type: 'MOVIE',
+      ageRating: 'PG13',
+      releaseYear: 2024,
+      releaseDate: new Date('2024-02-14'),
+      duration: 112,
+      thumbnailUrl: 'https://picsum.photos/seed/laugh-factory/400/600',
+      backdropUrl: 'https://picsum.photos/seed/laugh-factory-backdrop/1920/1080',
+      trailerUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      categoryId: comedy.id,
+      tags: JSON.stringify(['comedy', 'drama', 'inspirational']),
+      quality: JSON.stringify(['1080p', '720p']),
+      isExclusive: false,
+      isFeatured: false,
+      isTrending: false,
+      status: 'PUBLISHED',
+      averageRating: 7.8,
+      ratingCount: 4500,
+      viewCount: 450000,
+    },
+  })
+
+  await prisma.video.upsert({
+    where: { slug: 'shadow-realm' },
+    update: {},
+    create: {
+      title: 'Shadow Realm',
+      slug: 'shadow-realm',
+      description: 'A paranormal investigator confronts her past when a case hits too close to home.',
+      shortDescription: 'Paranormal investigator confronts her past.',
+      type: 'MOVIE',
+      ageRating: 'R',
+      releaseYear: 2023,
+      releaseDate: new Date('2023-10-31'),
+      duration: 118,
+      thumbnailUrl: 'https://picsum.photos/seed/shadow-realm/400/600',
+      backdropUrl: 'https://picsum.photos/seed/shadow-realm-backdrop/1920/1080',
+      trailerUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      categoryId: horror.id,
+      tags: JSON.stringify(['horror', 'supernatural', 'mystery']),
+      quality: JSON.stringify(['4K', '1080p', '720p']),
+      isExclusive: true,
+      isFeatured: false,
+      isTrending: true,
+      status: 'PUBLISHED',
+      averageRating: 8.4,
+      ratingCount: 6700,
+      viewCount: 670000,
+    },
+  })
+
+  // Create sample series
+  const series1 = await prisma.video.upsert({
+    where: { slug: 'neon-dynasty' },
+    update: {},
+    create: {
+      title: 'Neon Dynasty',
+      slug: 'neon-dynasty',
+      description: 'In a cyberpunk metropolis, rival corporations wage war while an underground resistance fights for freedom.',
+      shortDescription: 'Corporate war meets underground resistance.',
+      type: 'SERIES',
+      ageRating: 'TV_MA',
+      releaseYear: 2024,
+      releaseDate: new Date('2024-01-15'),
+      categoryId: scifi.id,
+      tags: JSON.stringify(['sci-fi', 'cyberpunk', 'action', 'drama']),
+      quality: JSON.stringify(['4K', '1080p', '720p']),
+      isExclusive: true,
+      isFeatured: false,
+      isTrending: true,
+      status: 'PUBLISHED',
+      averageRating: 9.4,
+      ratingCount: 32000,
+      viewCount: 3200000,
+    },
+  })
+
+  await prisma.video.upsert({
+    where: { slug: 'the-last-archive' },
+    update: {},
+    create: {
+      title: 'The Last Archive',
+      slug: 'the-last-archive',
+      description: 'Post-apocalyptic librarians preserve humanity\'s knowledge against those who would erase history.',
+      shortDescription: 'Librarians preserve knowledge in a ruined world.',
+      type: 'SERIES',
+      ageRating: 'TV_14',
+      releaseYear: 2023,
+      releaseDate: new Date('2023-09-01'),
+      categoryId: drama.id,
+      tags: JSON.stringify(['drama', 'post-apocalyptic', 'mystery']),
+      quality: JSON.stringify(['4K', '1080p', '720p']),
+      isExclusive: true,
+      isFeatured: true,
+      isTrending: false,
+      status: 'PUBLISHED',
+      averageRating: 9.1,
+      ratingCount: 18000,
+      viewCount: 1800000,
+    },
+  })
+
+  await prisma.video.upsert({
+    where: { slug: 'city-of-lies' },
+    update: {},
+    create: {
+      title: 'City of Lies',
+      slug: 'city-of-lies',
+      description: 'A detective uncovers a web of corruption spanning decades in a city where everyone has something to hide.',
+      shortDescription: 'Detective uncovers decades of corruption.',
+      type: 'SERIES',
+      ageRating: 'TV_MA',
+      releaseYear: 2024,
+      releaseDate: new Date('2024-03-01'),
+      categoryId: thriller.id,
+      tags: JSON.stringify(['crime', 'thriller', 'noir']),
+      quality: JSON.stringify(['4K', '1080p', '720p']),
+      isExclusive: false,
+      isFeatured: false,
+      isTrending: true,
+      status: 'PUBLISHED',
+      averageRating: 8.8,
+      ratingCount: 14500,
+      viewCount: 1450000,
+    },
+  })
+
+  await prisma.video.upsert({
+    where: { slug: 'cosmic-frontier' },
+    update: {},
+    create: {
+      title: 'Cosmic Frontier',
+      slug: 'cosmic-frontier',
+      description: 'Explore the mysteries of deep space with the crew of the ISS Horizon in this documentary series.',
+      shortDescription: 'Deep space exploration documentary.',
+      type: 'SERIES',
+      ageRating: 'TV_PG',
+      releaseYear: 2024,
+      releaseDate: new Date('2024-02-01'),
+      categoryId: documentary.id,
+      tags: JSON.stringify(['documentary', 'space', 'science']),
+      quality: JSON.stringify(['4K', '1080p', '720p']),
+      isExclusive: false,
+      isFeatured: false,
+      isTrending: false,
+      status: 'PUBLISHED',
+      averageRating: 9.0,
+      ratingCount: 9800,
+      viewCount: 980000,
+    },
+  })
+
+  // Create episodes for Neon Dynasty
+  for (let i = 1; i <= 8; i++) {
+    await prisma.episode.upsert({
+      where: {
+        videoId_seasonNumber_episodeNumber: {
+          videoId: series1.id,
+          seasonNumber: 1,
+          episodeNumber: i,
+        },
+      },
+      update: {},
+      create: {
+        videoId: series1.id,
+        title: `Episode ${i}: ${['System Boot', 'Neon Shadows', 'Digital Rebellion', 'Corporate Espionage', 'Resistance Rising', 'Data Heist', 'Final Protocol', 'New Dawn'][i - 1]}`,
+        episodeNumber: i,
+        seasonNumber: 1,
+        description: `Episode ${i} of Neon Dynasty - The cyberpunk saga continues.`,
+        duration: 45 + Math.floor(Math.random() * 15),
+        thumbnailUrl: `https://picsum.photos/seed/neon-dynasty-ep${i}/400/225`,
+                status: 'PUBLISHED',
+      },
+    })
+  }
+
+  // Create episodes for The Last Archive
+  const series2 = await prisma.video.findUnique({ where: { slug: 'the-last-archive' } })
+  if (series2) {
+    for (let i = 1; i <= 6; i++) {
+      await prisma.episode.upsert({
+        where: {
+          videoId_seasonNumber_episodeNumber: {
+            videoId: series2.id,
+            seasonNumber: 1,
+            episodeNumber: i,
+          },
+        },
+        update: {},
+        create: {
+          videoId: series2.id,
+          title: `Chapter ${i}: ${['The Burning Library', 'Hidden Knowledge', 'The Archivists', 'Forbidden Texts', 'The Resistance', 'A New Chapter'][i - 1]}`,
+          episodeNumber: i,
+          seasonNumber: 1,
+          description: `Chapter ${i} of The Last Archive.`,
+          duration: 50 + Math.floor(Math.random() * 10),
+          thumbnailUrl: `https://picsum.photos/seed/last-archive-ep${i}/400/225`,
+                    status: 'PUBLISHED',
+        },
+      })
+    }
+  }
+
+  // Create episodes for City of Lies
+  const series3 = await prisma.video.findUnique({ where: { slug: 'city-of-lies' } })
+  if (series3) {
+    for (let i = 1; i <= 10; i++) {
+      await prisma.episode.upsert({
+        where: {
+          videoId_seasonNumber_episodeNumber: {
+            videoId: series3.id,
+            seasonNumber: 1,
+            episodeNumber: i,
+          },
+        },
+        update: {},
+        create: {
+          videoId: series3.id,
+          title: `Episode ${i}`,
+          episodeNumber: i,
+          seasonNumber: 1,
+          description: `Episode ${i} of City of Lies.`,
+          duration: 42 + Math.floor(Math.random() * 8),
+          thumbnailUrl: `https://picsum.photos/seed/city-of-lies-ep${i}/400/225`,
+                    status: 'PUBLISHED',
+        },
+      })
+    }
+  }
+
+  // Create episodes for Cosmic Frontier
+  const series4 = await prisma.video.findUnique({ where: { slug: 'cosmic-frontier' } })
+  if (series4) {
+    for (let i = 1; i <= 8; i++) {
+      await prisma.episode.upsert({
+        where: {
+          videoId_seasonNumber_episodeNumber: {
+            videoId: series4.id,
+            seasonNumber: 1,
+            episodeNumber: i,
+          },
+        },
+        update: {},
+        create: {
+          videoId: series4.id,
+          title: `Episode ${i}: ${['The Solar System', 'Stellar Nurseries', 'Black Holes', 'Exoplanets', 'Dark Matter', 'Cosmic Microwave', 'The Multiverse', 'Future of Exploration'][i - 1]}`,
+          episodeNumber: i,
+          seasonNumber: 1,
+          description: `Episode ${i} of Cosmic Frontier.`,
+          duration: 44 + Math.floor(Math.random() * 6),
+          thumbnailUrl: `https://picsum.photos/seed/cosmic-frontier-ep${i}/400/225`,
+                    status: 'PUBLISHED',
+        },
+      })
+    }
+  }
+
+  console.log('Database seeded successfully with movies, series, and episodes!')
 }
 
 main()

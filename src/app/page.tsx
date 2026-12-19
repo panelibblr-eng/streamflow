@@ -20,17 +20,34 @@ interface SectionProps {
 }
 
 function Section({ title, videos, variant = 'default', emptyMessage, showViewAll = true, href }: SectionProps) {
+  const placeholderCards = Array.from({ length: 6 }, (_, i) => i)
+
   if (videos.length === 0) {
     return (
       <section className="px-6 py-4">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold text-white">{title}</h2>
         </div>
-        <Card className="bg-gray-900/50 border-gray-800">
-          <CardContent className="py-12 text-center text-gray-400">
-            {emptyMessage || `No ${title.toLowerCase()} available yet`}
-          </CardContent>
-        </Card>
+        <Carousel
+          items={placeholderCards}
+          renderItem={() => (
+            <div className="group relative aspect-[2/3] rounded-xl overflow-hidden bg-gray-900/50 border border-gray-800 hover:border-gray-700 transition-all duration-300 transform hover:scale-[1.02] hover:shadow-xl hover:shadow-black/20">
+              <div className="absolute inset-0 bg-gradient-to-t from-gray-950/80 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-r from-gray-950/60 via-transparent to-transparent" />
+              <div className="relative z-10 h-full flex flex-col items-center justify-center p-6 text-center">
+                <div className="animate-pulse space-y-3">
+                  <div className="h-32 w-full bg-gray-800 rounded-lg" />
+                  <div className="h-4 w-3/4 bg-gray-800 rounded mx-auto" />
+                  <div className="h-3 w-1/2 bg-gray-800 rounded mx-auto" />
+                </div>
+              </div>
+              <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            </div>
+          )}
+          itemsPerView={6}
+          gap={16}
+          showArrows={true}
+        />
       </section>
     )
   }
@@ -153,6 +170,73 @@ function HeroSection({ video }: { video: Video }) {
   )
 }
 
+function HeroPlaceholder() {
+  return (
+    <section className="relative min-h-[600px] flex items-end">
+      <div className="absolute inset-0 z-0">
+        <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-950 to-gray-900" />
+        <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 50% 50%, rgba(229,9,20,0.3) 0%, transparent 70%)' }} />
+      </div>
+      <div className="relative z-10 px-6 pb-20 max-w-7xl mx-auto w-full">
+        <div className="max-w-3xl">
+          <div className="flex flex-wrap items-center gap-3 mb-4">
+            <span className="px-2 py-1 text-xs font-medium bg-gray-800 text-gray-300 rounded">
+              Original Series
+            </span>
+            <span className="px-2 py-1 text-xs font-medium bg-gray-800 text-gray-300 rounded">
+              TV-MA
+            </span>
+            <span className="px-2 py-1 text-xs font-medium bg-gray-800 text-gray-300 rounded">
+              2024
+            </span>
+            <span className="px-2 py-1 text-xs font-medium bg-red-900/30 text-red-400 rounded border border-red-500/30">
+              Exclusive
+            </span>
+          </div>
+
+          <h1 className="text-5xl md:text-7xl font-bold text-white mb-4 leading-tight">
+            Welcome to StreamFlow
+          </h1>
+
+          <p className="text-lg md:text-xl text-gray-300 mb-6 max-w-2xl line-clamp-3">
+            Your premium destination for movies, series, and exclusive content.
+            Start exploring our library of hand-curated entertainment.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-4">
+            <Button
+              size="lg"
+              className="group w-auto md:w-[200px] justify-center gap-2"
+              onClick={() => window.location.href = '/browse'}
+            >
+              <Play className="w-5 h-5" />
+              Browse Library
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              className="group w-auto md:w-[200px] justify-center gap-2 bg-white/10 hover:bg-white/20 border-white/20 text-white"
+              onClick={() => window.location.href = '/auth/signup'}
+            >
+              <Plus className="w-5 h-5" />
+              Get Started
+            </Button>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center gap-6 text-sm text-gray-400">
+            <span className="flex items-center gap-1">
+              <span className="w-4 h-4 text-yellow-400">★</span>
+              98% Match
+            </span>
+            <span>New Episodes Daily</span>
+            <span>4K HDR Available</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export default function HomePage() {
   const { data: session } = useSession()
   const [heroVideo, setHeroVideo] = useState<Video | null>(null)
@@ -230,7 +314,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-gray-950">
-      {heroVideo && <HeroSection video={heroVideo} />}
+      {heroVideo ? <HeroSection video={heroVideo} /> : <HeroPlaceholder />}
 
       <main className="max-w-7xl mx-auto py-8">
         {session && continueWatching.length > 0 && (

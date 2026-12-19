@@ -17,7 +17,7 @@ interface VideoCardProps {
     progress?: number
     completed?: boolean
     ageRating?: string
-    type?: 'MOVIE' | 'SERIES'
+    type?: string
     seasonCount?: number
     episodeCount?: number
     averageRating?: number
@@ -104,10 +104,10 @@ export function VideoCard({
           {/* Layered gradients for depth */}
           <div className="absolute inset-0 bg-gradient-to-t from-gray-950/95 via-gray-950/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
           <div className="absolute inset-0 bg-gradient-to-r from-gray-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100" />
-          <div className="absolute inset-0" style={{
+          <div className="absolute inset-0 transition-opacity duration-500" style={{
             backgroundImage: 'radial-gradient(ellipse 80% 50% at 50% 100%, rgba(229,9,20,0.15) 0%, transparent 70%)',
             opacity: hovered ? 1 : 0
-          }} className="transition-opacity duration-500" />
+          }} />
         </div>
 
         {/* Progress bar - animated */}

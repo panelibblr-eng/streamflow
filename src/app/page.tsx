@@ -203,10 +203,10 @@ function HeroSection({ video }: { video: Video }) {
                 {Math.floor(video.duration / 60)}h {video.duration % 60}m
               </span>
             )}
-            {video.seasonCount && video.type === 'SERIES' && (
+            {video.episodes && video.episodes.length > 0 && video.type === 'SERIES' && (
               <span className="flex items-center gap-1.5 hover:text-white transition-colors">
                 <Tv className="w-4 h-4 text-gray-400" />
-                {video.seasonCount} Season{video.seasonCount > 1 ? 's' : ''}
+                {Math.max(...video.episodes.map(e => e.seasonNumber))} Season{Math.max(...video.episodes.map(e => e.seasonNumber)) > 1 ? 's' : ''}
               </span>
             )}
             {video.averageRating && video.averageRating > 0 && (
@@ -262,7 +262,7 @@ function HeroPlaceholder() {
       <div className="absolute inset-0 z-0">
         <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-950 to-gray-900" />
         <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 30% 70%, rgba(229,9,20,0.3) 0%, transparent 60%), radial-gradient(circle at 70% 30%, rgba(9, 229, 120, 0.15) 0%, transparent 50%)' }} />
-        <div className="absolute inset-0" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 400 400\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noiseFilter\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noiseFilter)\'/%3E%3C/svg%3E") }} opacity="3" />
+        <div className="absolute inset-0" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`, opacity: 0.03 }} />
         <div className="absolute inset-0 bg-gradient-to-t from-gray-950/80 via-transparent to-transparent" />
       </div>
       <div className="relative z-10 px-6 pb-16 md:pb-24 lg:pb-32 max-w-7xl mx-auto w-full">
@@ -387,8 +387,8 @@ function HeroCarouselSection({ videos }: { videos: Video[] }) {
           thumbnailUrl: v.thumbnailUrl,
           ageRating: v.ageRating,
           duration: v.duration,
-          type: v.type,
-          seasonCount: v.seasonCount,
+          type: (v.type === 'SERIES' ? 'SERIES' : 'MOVIE') as 'MOVIE' | 'SERIES',
+          seasonCount: v.type === 'SERIES' && v.episodes ? Math.max(...v.episodes.map(e => e.seasonNumber)) : undefined,
           averageRating: v.averageRating,
           slug: v.slug,
           isExclusive: v.isExclusive,
